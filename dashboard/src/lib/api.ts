@@ -8,6 +8,7 @@ import type {
 	CollectionRule,
 	Row
 } from './types';
+import type { ProjectConfig } from './types';
 
 // Production uses the Go server's origin. Vite proxies these paths in development.
 const API_BASE = import.meta.env.VITE_API_BASE ?? '';
@@ -44,6 +45,9 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
 }
 
 export const api = {
+	projectConfig: () => request<ProjectConfig>('/admin/project-config'),
+	saveProjectConfig: (config: ProjectConfig) =>
+		request<ProjectConfig>('/admin/project-config', { method: 'PUT', body: JSON.stringify(config) }),
 	primaryKey: (table: string) =>
 		request<{ columns: string[] }>(`/tables/${encodeURIComponent(table)}/primary-key`),
 	setPrimaryKey: (table: string, columns: string[]) =>

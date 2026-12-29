@@ -29,6 +29,7 @@ import (
 	"github.com/CyanStudiosDesign/Go-Backend/internal/mailer"
 	"github.com/CyanStudiosDesign/Go-Backend/internal/observability"
 	"github.com/CyanStudiosDesign/Go-Backend/internal/projectauth"
+	"github.com/CyanStudiosDesign/Go-Backend/internal/projectconfig"
 	"github.com/CyanStudiosDesign/Go-Backend/internal/projectscripts"
 	"github.com/CyanStudiosDesign/Go-Backend/pkg/extensions"
 	"github.com/CyanStudiosDesign/Go-Backend/web"
@@ -82,6 +83,10 @@ func Run() error {
 	if sender != nil {
 		projectAuthSvc.ConfigureEmail(sender, publicURL)
 	}
+	projectConfig, err := projectconfig.Load(cfg.ProjectDir)
+	if err != nil {
+		return fmt.Errorf("project config: %w", err)
+	}
 
 	scriptHost := &handlers.ScriptHost{Admin: authSvc, Users: projectAuthSvc, FilesDir: cfg.FilesDir, Secret: cfg.JWTSecret}
 	scriptRuntime, err := projectscripts.New(cfg.ProjectDir, scriptHost)
@@ -111,7 +116,12 @@ func Run() error {
 	authSvc.Routes(mux)
 	projectAuthSvc.PublicRoutes(mux)
 	projectAuthSvc.AdminRoutes(mux, authSvc.RequireAuth)
-	handlers.ProtectedAPIRoutes(mux, authSvc, projectAuthSvc)
+	handlers.ProtectedAPIRoutes(mux, authSvc, projectAuthSvc, cfg.ProjectDir)
+	graphqlPath := projectConfig.API.GraphQL.Path
+	if graphqlPath == "" {
+		graphqlPath = "/graphql"
+	}
+	mux.Handle(graphqlPath, handlers.GraphQLHandler(cfg.ProjectDir, authSvc, projectAuthSvc))
 	if err := handlers.FileRoutes(mux, authSvc, projectAuthSvc, cfg.FilesDir); err != nil {
 		return fmt.Errorf("file storage: %w", err)
 	}

@@ -31,14 +31,14 @@
 	.theme-toggle {
 		display: inline-grid;
 		place-items: center;
-		width: 40px;
-		min-width: 40px;
-		height: 40px;
-		min-height: 40px;
-		border: 1px solid var(--color-border);
-		border-radius: var(--radius-lg);
+		width: 32px;
+		min-width: 32px;
+		height: 32px;
+		min-height: 32px;
+		border: 0;
+		border-radius: 999px;
 		color: var(--color-fg-muted);
-		background: var(--color-surface);
+		background: transparent;
 	}
 	.theme-toggle:hover {
 		background: var(--color-subtle);
@@ -50,9 +50,9 @@
 	}
 	@media (max-width: 760px) {
 		.theme-toggle {
-			min-width: 44px;
-			width: 44px;
-			height: 44px;
+			min-width: 36px;
+			width: 36px;
+			height: 36px;
 		}
 	}
 </style>

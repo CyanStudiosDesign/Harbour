@@ -35,6 +35,8 @@
 			<h1 class="text-2xl font-semibold text-gray-900">Authentication</h1>
 			<p class="mt-1 text-sm text-gray-500">Project-wide users, sessions, and sign-in policy.</p>
 		</div>
+		<div class="flex items-center gap-3">
+			<a href="/authentication/settings" class="setup-link">Open setup</a>
 		{#if overview}
 			<span
 				class="rounded-full px-3 py-1 text-xs font-medium {overview.settings.enabled
@@ -44,6 +46,7 @@
 				{overview.settings.enabled ? 'Enabled' : 'Disabled'}
 			</span>
 		{/if}
+		</div>
 	</div>
 
 	{#if error}
@@ -53,6 +56,14 @@
 	{:else if loading}
 		<p class="text-sm text-gray-400">Loading authentication data...</p>
 	{:else if overview}
+		<div class="mb-6 rounded-xl border border-gray-200 bg-gray-50 p-5">
+			<p class="text-xs font-medium uppercase tracking-[0.14em] text-gray-400">Setup checklist</p>
+			<div class="mt-4 grid gap-3 sm:grid-cols-3">
+				<div class="rounded-lg bg-white p-4"><p class="text-sm font-medium text-gray-900">1. Choose a sign-in method</p><p class="mt-1 text-xs text-gray-500">Email/password or passwordless email.</p></div>
+				<div class="rounded-lg bg-white p-4"><p class="text-sm font-medium text-gray-900">2. Add callback URLs</p><p class="mt-1 text-xs text-gray-500">Only approved frontend URLs can complete sign-in.</p></div>
+				<div class="rounded-lg bg-white p-4"><p class="text-sm font-medium text-gray-900">3. Connect the SDK</p><p class="mt-1 text-xs text-gray-500">Use the Harbour client in your external app.</p></div>
+			</div>
+		</div>
 		<div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
 			{#each [['Total users', overview.total_users], ['Active users', overview.active_users], ['Disabled users', overview.disabled_users], ['Active sessions', overview.active_sessions]] as stat}
 				<div class="rounded-xl border border-gray-200 bg-white p-5">
@@ -89,3 +100,8 @@
 		</div>
 	{/if}
 </div>
+
+<style>
+	.setup-link { display: inline-flex; align-items: center; border-radius: 8px; background: #18181b; color: #fff !important; padding: 8px 12px; font-size: 12px; font-weight: 600; text-decoration: none; }
+	.setup-link:hover { background: #27272a; color: #fff !important; }
+</style>

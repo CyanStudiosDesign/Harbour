@@ -9,7 +9,7 @@
 	import ThemeToggle from '$lib/components/ThemeToggle.svelte';
 	import Icon from '$lib/components/Icon.svelte';
 	import NewCollectionModal from '$lib/components/NewCollectionModal.svelte';
-	import HealthIndicator from '$lib/components/HealthIndicator.svelte';
+	import BrandMark from '$lib/components/BrandMark.svelte';
 	let { children }: { children: Snippet } = $props();
 	let search = $state(''),
 		showNewCollection = $state(false),
@@ -49,6 +49,7 @@
 		{ href: '/audit', label: 'Audit history', icon: 'document' },
 		{ href: '/sql', label: 'SQL Editor', icon: 'code' },
 		{ href: '/api-explorer', label: 'API Explorer', icon: 'code' },
+		{ href: '/graphql', label: 'GraphQL API', icon: 'code' },
 		{ href: '/schema', label: 'Schema Builder', icon: 'database' }
 	];
 	const systemNavigation = [
@@ -135,16 +136,12 @@
 			class="workspace-sidebar"
 			aria-label="Workspace navigation"
 		>
-			<a href="/" class="brand"><strong>Harbour</strong></a>
+			<a href="/" class="brand"><BrandMark /><strong>Harbour</strong></a>
 			<button
 				class="icon-button mobile-close"
 				aria-label="Close navigation"
 				onclick={closeNavigation}><Icon name="close" class="h-4 w-4" /></button
 			>
-			<div class="project-switcher">
-				<span class="project-avatar">{projectName.slice(0, 1).toUpperCase()}</span>
-				<div class="project-copy"><strong>{projectName}</strong><span>Local workspace</span></div>
-			</div>
 			<nav aria-label="Main navigation" class="primary-navigation">
 				{#each navigation as item}<a
 						href={item.href}
@@ -227,7 +224,7 @@
 					><span class="toolbar-project">{projectName}</span><span class="toolbar-divider">/</span
 					><span>{section}</span>
 				</div>
-				<div class="toolbar-controls"><HealthIndicator /><ThemeToggle /></div>
+				<div class="toolbar-controls"><ThemeToggle /></div>
 			</header>
 			<main id="main-content" class="app-content" tabindex="-1">{@render children()}</main>
 			<footer class="workspace-footer">
@@ -282,17 +279,6 @@
 		letter-spacing: -0.06em;
 		font-weight: 650;
 	}
-	.project-switcher {
-		display: flex;
-		align-items: center;
-		gap: 12px;
-		background: var(--surface);
-		border: 1px solid var(--separator);
-		border-radius: var(--radius-lg);
-		padding: 11px;
-		margin-bottom: 24px;
-	}
-	.project-avatar,
 	.account-avatar {
 		display: grid;
 		place-items: center;
@@ -304,12 +290,10 @@
 		font-weight: 600;
 		flex-shrink: 0;
 	}
-	.project-copy,
 	.account-copy {
 		min-width: 0;
 		flex: 1;
 	}
-	.project-copy strong,
 	.account-copy strong {
 		display: block;
 		font-size: var(--text-xs);
@@ -318,7 +302,6 @@
 		overflow: hidden;
 		text-overflow: ellipsis;
 	}
-	.project-copy span,
 	.account-copy span {
 		display: block;
 		font-size: var(--text-xs);

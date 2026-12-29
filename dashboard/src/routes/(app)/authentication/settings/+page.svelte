@@ -39,15 +39,26 @@
 	}
 </script>
 
-<svelte:head><title>Sign-in Settings · Cyan</title></svelte:head>
+<svelte:head><title>Authentication · Harbour</title></svelte:head>
 
 <div class="mx-auto max-w-3xl p-8">
-	<h1 class="text-2xl font-semibold text-gray-900">Sign-in Settings</h1>
-	<p class="mt-1 text-sm text-gray-500">These settings apply to every end user in this project.</p>
+	<p class="text-xs font-medium uppercase tracking-[0.14em] text-gray-400">Authentication</p>
+	<h1 class="mt-2 text-2xl font-semibold text-gray-900">Connect your app</h1>
+	<p class="mt-1 text-sm text-gray-500">One simple place to control how users sign up and sign in to Harbour.</p>
 
 	{#if loading}
 		<p class="mt-8 text-sm text-gray-400">Loading settings...</p>
 	{:else if settings}
+		<section class="mb-6 grid gap-3 sm:grid-cols-3">
+			<div class="rounded-xl border border-gray-200 bg-white p-4"><p class="text-xs font-medium text-gray-400">Email and password</p><p class="mt-2 text-sm font-semibold text-gray-900">{settings.allow_login ? 'Enabled' : 'Paused'}</p></div>
+			<div class="rounded-xl border border-gray-200 bg-white p-4"><p class="text-xs font-medium text-gray-400">Passwordless email</p><p class="mt-2 text-sm font-semibold text-gray-900">{settings.allow_passwordless ? 'Enabled' : 'Off'}</p></div>
+			<div class="rounded-xl border border-gray-200 bg-white p-4"><p class="text-xs font-medium text-gray-400">Project authentication</p><p class="mt-2 text-sm font-semibold text-gray-900">{settings.enabled ? 'Live' : 'Disabled'}</p></div>
+		</section>
+		<section class="mb-6 rounded-xl border border-gray-200 bg-gray-50 p-5">
+			<h2 class="text-sm font-semibold text-gray-900">Quick start</h2>
+			<p class="mt-1 text-xs text-gray-500">Add your frontend callback URL, choose a sign-in method, then use the Harbour SDK to connect.</p>
+			<code class="mt-3 block rounded-lg bg-gray-900 px-3 py-2 text-xs text-gray-100">{'createClient({ url: \'https://your-harbour-api.example.com\' })'}</code>
+		</section>
 		<form
 			onsubmit={(event) => {
 				event.preventDefault();

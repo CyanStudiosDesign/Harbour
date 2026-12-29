@@ -7,6 +7,7 @@ import (
 	"github.com/CyanStudiosDesign/Go-Backend/internal/db"
 	"github.com/CyanStudiosDesign/Go-Backend/internal/httpx"
 	"github.com/CyanStudiosDesign/Go-Backend/internal/observability"
+	"github.com/CyanStudiosDesign/Go-Backend/internal/projectconfig"
 	"github.com/CyanStudiosDesign/Go-Backend/pkg/extensions"
 	"net/http"
 	"strconv"
@@ -46,6 +47,25 @@ func AdminOperations(mux *http.ServeMux, admin *auth.Service, cfg *config.Config
 			return
 		}
 		httpx.WriteJSON(w, 200, s)
+	})
+	handle("GET /admin/project-config", func(w http.ResponseWriter, r *http.Request) {
+		value, err := projectconfig.Load(cfg.ProjectDir)
+		if err != nil {
+			httpx.WriteError(w, 500, err.Error())
+			return
+		}
+		httpx.WriteJSON(w, 200, value)
+	})
+	handle("PUT /admin/project-config", func(w http.ResponseWriter, r *http.Request) {
+		var value projectconfig.Config
+		if !httpx.ReadJSON(w, r, &value) {
+			return
+		}
+		if err := projectconfig.Save(cfg.ProjectDir, value); err != nil {
+			httpx.WriteError(w, 400, err.Error())
+			return
+		}
+		httpx.WriteJSON(w, 200, value)
 	})
 	handle("GET /admin/logs", func(w http.ResponseWriter, r *http.Request) {
 		items, err := observability.Errors(logFile)

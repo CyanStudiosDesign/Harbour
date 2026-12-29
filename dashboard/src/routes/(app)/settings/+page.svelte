@@ -3,7 +3,7 @@
 	import Icon from '$lib/components/Icon.svelte';
 	import { onMount } from 'svelte';
 	import { api } from '$lib/api';
-	import type { ProjectSettings } from '$lib/types';
+	import type { ProjectConfig, ProjectSettings } from '$lib/types';
 	let settings = $state<ProjectSettings | null>(null),
 		runtime = $state<Record<string, unknown>>({}),
 		registered = $state<string[]>([]),
@@ -11,16 +11,28 @@
 		error = $state(''),
 		message = $state(''),
 		busy = $state(false);
+	let projectConfig = $state<ProjectConfig | null>(null), collections = $state<string[]>([]), configBusy = $state(false), configMessage = $state('');
 	async function load() {
 		try {
-			const data = await api.projectSettings();
+			const [data, config, tables] = await Promise.all([api.projectSettings(), api.projectConfig(), api.getTables()]);
 			settings = data.settings;
 			runtime = data.runtime;
 			registered = data.registered_extensions;
 			extensions = JSON.stringify(settings.extensions, null, 2);
+			projectConfig = config;
+			collections = tables;
+			for (const table of tables) projectConfig.api.collections[table] ??= { rest: true, graphql: false, fields: [] };
 		} catch (e) {
 			error = e instanceof Error ? e.message : 'Load failed';
 		}
+	}
+	async function saveProjectConfig() {
+		if (!projectConfig) return;
+		configBusy = true;
+		configMessage = '';
+		try { projectConfig = await api.saveProjectConfig(projectConfig); configMessage = 'API configuration saved.'; }
+		catch (e) { error = e instanceof Error ? e.message : 'API configuration save failed'; }
+		finally { configBusy = false; }
 	}
 	onMount(() => {
 		load();
@@ -122,6 +134,15 @@
 				>
 			</div>
 		</form>{/if}
+	{#if projectConfig}<section class="panel mt-6">
+		<div class="panel-heading"><div><h2>API exposure</h2><p class="mt-1 text-xs text-gray-500">Choose which collections Harbour exposes to external applications. Existing permissions still apply.</p></div><Icon name="code" class="h-4 w-4 text-gray-500" /></div>
+		<div class="settings-section-body">
+			<div class="settings-row compact"><span><strong>GraphQL API</strong><span>Serve configured collections at {projectConfig.api.graphql.path || '/graphql'}.</span></span><input aria-label="Enable GraphQL API" type="checkbox" role="switch" class="switch" bind:checked={projectConfig.api.graphql.enabled} /></div>
+			<div class="settings-row compact"><span><strong>REST API</strong><span>Enable generated REST routes by default.</span></span><input aria-label="Enable REST API" type="checkbox" role="switch" class="switch" bind:checked={projectConfig.api.rest.enabled} /></div>
+			<div class="exposure-list">{#each collections as table}<div class="exposure-row"><code>{table}</code><label><input type="checkbox" bind:checked={projectConfig.api.collections[table].rest} /> REST</label><label><input type="checkbox" bind:checked={projectConfig.api.collections[table].graphql} /> GraphQL</label></div>{/each}</div>
+			<div class="settings-save"><span aria-live="polite">{configMessage}</span><button type="button" disabled={configBusy} class="btn primary" onclick={saveProjectConfig}>{configBusy ? 'Saving…' : 'Save API Configuration'}</button></div>
+		</div>
+	</section>{/if}
 	<section class="panel mt-7">
 		<div class="panel-heading">
 			<div>
@@ -171,6 +192,11 @@
 		padding: 8px 11px;
 		width: 230px;
 	}
+	.settings-row.compact { padding: 16px 0; border-bottom: 1px solid var(--separator); }
+	.exposure-list { margin-top: 16px; border: 1px solid var(--separator); border-radius: 10px; overflow: hidden; }
+	.exposure-row { display: flex; align-items: center; gap: 20px; padding: 12px 14px; border-bottom: 1px solid var(--separator); font-size: var(--text-xs); }
+	.exposure-row:last-child { border-bottom: 0; }
+	.exposure-row code { flex: 1; font-family: var(--font-mono); }
 	.settings-section-body {
 		padding: 20px 24px;
 	}

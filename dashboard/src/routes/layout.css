@@ -581,6 +581,9 @@ input.switch[type='checkbox']:checked::before {
 .brand-mark,
 .login-mark {
 	color: var(--color-fg);
+	width: 32px;
+	height: 32px;
+	flex: 0 0 auto;
 }
 
 /* Data editors share readable field groups and clear action hierarchy. */

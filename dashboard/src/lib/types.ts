@@ -77,6 +77,16 @@ export interface AuthOverview {
 	recent_users: AuthUser[];
 }
 
+export interface ProjectConfig {
+	version: number;
+	project: { name?: string; public_url?: string };
+	api: {
+		rest: { enabled: boolean };
+		graphql: { enabled: boolean; path?: string };
+		collections: Record<string, { rest: boolean; graphql: boolean; fields?: string[] }>;
+	};
+}
+
 export type Row = Record<string, unknown>;
 export type CollectionOperation = 'create' | 'read' | 'update' | 'delete';
 export type CollectionRuleKind = 'public' | 'authenticated' | 'owner' | 'admin';

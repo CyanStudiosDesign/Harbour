@@ -15,6 +15,7 @@ import (
 	"github.com/CyanStudiosDesign/Go-Backend/internal/httpx"
 	"github.com/CyanStudiosDesign/Go-Backend/internal/permissions"
 	"github.com/CyanStudiosDesign/Go-Backend/internal/projectauth"
+	"github.com/CyanStudiosDesign/Go-Backend/internal/projectconfig"
 )
 
 type CreateTableRequest struct {
@@ -574,16 +575,34 @@ func APIRoutes(mux *http.ServeMux) {
 
 // ProtectedAPIRoutes registers CRUD routes with collection-aware access
 // control on each concrete pattern so path parameters are already resolved.
-func ProtectedAPIRoutes(mux *http.ServeMux, adminAuth *auth.Service, userAuth *projectauth.Service) {
-	mux.Handle("POST /api/{collection}/upsert", withResolver(adminAuth, userAuth, CollectionAccess(adminAuth, userAuth, http.HandlerFunc(UpsertHandler))))
-	mux.Handle("POST /api/{collection}/by-key", withResolver(adminAuth, userAuth, http.HandlerFunc(KeyedHandler)))
+func ProtectedAPIRoutes(mux *http.ServeMux, adminAuth *auth.Service, userAuth *projectauth.Service, projectDir string) {
+	wrap := func(next http.Handler) http.Handler {
+		return restExposure(projectDir, withResolver(adminAuth, userAuth, next))
+	}
+	mux.Handle("POST /api/{collection}/upsert", wrap(CollectionAccess(adminAuth, userAuth, http.HandlerFunc(UpsertHandler))))
+	mux.Handle("POST /api/{collection}/by-key", wrap(http.HandlerFunc(KeyedHandler)))
 
-	mux.Handle("POST /api/{collection}/bulk", withResolver(adminAuth, userAuth, bulkRoute(adminAuth, userAuth)))
-	mux.Handle("GET /api/{collection}", withResolver(adminAuth, userAuth, CollectionAccess(adminAuth, userAuth, http.HandlerFunc(GetRowsHandler))))
-	mux.Handle("POST /api/{collection}", withResolver(adminAuth, userAuth, CollectionAccess(adminAuth, userAuth, http.HandlerFunc(AddRowHandler))))
-	mux.Handle("GET /api/{collection}/{id}", withResolver(adminAuth, userAuth, CollectionAccess(adminAuth, userAuth, http.HandlerFunc(GetRowHandler))))
-	mux.Handle("PATCH /api/{collection}/{id}", withResolver(adminAuth, userAuth, CollectionAccess(adminAuth, userAuth, http.HandlerFunc(UpdateRowHandler))))
-	mux.Handle("DELETE /api/{collection}/{id}", withResolver(adminAuth, userAuth, CollectionAccess(adminAuth, userAuth, http.HandlerFunc(DeleteRowHandler))))
+	mux.Handle("POST /api/{collection}/bulk", wrap(bulkRoute(adminAuth, userAuth)))
+	mux.Handle("GET /api/{collection}", wrap(CollectionAccess(adminAuth, userAuth, http.HandlerFunc(GetRowsHandler))))
+	mux.Handle("POST /api/{collection}", wrap(CollectionAccess(adminAuth, userAuth, http.HandlerFunc(AddRowHandler))))
+	mux.Handle("GET /api/{collection}/{id}", wrap(CollectionAccess(adminAuth, userAuth, http.HandlerFunc(GetRowHandler))))
+	mux.Handle("PATCH /api/{collection}/{id}", wrap(CollectionAccess(adminAuth, userAuth, http.HandlerFunc(UpdateRowHandler))))
+	mux.Handle("DELETE /api/{collection}/{id}", wrap(CollectionAccess(adminAuth, userAuth, http.HandlerFunc(DeleteRowHandler))))
+}
+
+func restExposure(projectDir string, next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		cfg, err := projectconfig.Load(projectDir)
+		if err != nil {
+			httpx.WriteError(w, http.StatusInternalServerError, err.Error())
+			return
+		}
+		if !cfg.ExposesREST(r.PathValue("collection")) {
+			http.NotFound(w, r)
+			return
+		}
+		next.ServeHTTP(w, r)
+	})
 }
 
 // Routes registers every schema-management and generic CRUD route on mux.

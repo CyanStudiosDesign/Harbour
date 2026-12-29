@@ -3,6 +3,7 @@
 	import { goto } from '$app/navigation';
 	import { auth } from '$lib/auth.svelte';
 	import { ApiError } from '$lib/api';
+	import BrandMark from '$lib/components/BrandMark.svelte';
 
 	let email = $state('');
 	let password = $state('');
@@ -28,7 +29,7 @@
 <svelte:head><title>Sign In · Harbour</title></svelte:head>
 <div class="login-page">
 	<header class="login-header">
-		<a href="/" class="login-brand">Harbour</a>
+		<a href="/" class="login-brand"><BrandMark class="login-mark" />Harbour</a>
 		<ThemeToggle />
 	</header>
 	<div class="login-content">
